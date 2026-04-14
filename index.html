@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能穿搭助手 - Smart Outfit Assistant</title>
+    <style>
+        :root {
+            --color-primary: #ff6b9d;
+            --color-primary-light: #ff8fb5;
+            --color-primary-dark: #e55a87;
+            --color-bg-page: #F5F6FA;
+            --color-bg-card: #FFFFFF;
+            --color-text-primary: rgba(0, 0, 0, 0.85);
+            --color-text-secondary: rgba(0, 0, 0, 0.65);
+            --color-text-tertiary: rgba(0, 0, 0, 0.45);
+            --color-border: rgba(0, 0, 0, 0.06);
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 16px;
+            --font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+            --font-number: 'DIN Alternate', 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg-page);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: var(--color-bg-card);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--spacing-md) var(--spacing-xl);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        
+        .logo { display: flex; align-items: center; gap: var(--spacing-sm); }
+        
+        .logo-icon {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold; font-size: 18px;
+        }
+        
+        .logo-text { font-size: 20px; font-weight: 600; color: var(--color-text-primary); }
+        
+        .nav-menu { display: flex; gap: var(--spacing-lg); }
+        
+        .nav-item {
+            padding: var(--spacing-sm) var(--spacing-md);
+            color: var(--color-text-secondary);
+            cursor: pointer; transition: all 0.3s ease;
+            border-radius: var(--radius-sm);
+        }
+        
+        .nav-item:hover { color: var(--color-primary); background: rgba(255, 107, 157, 0.08); }
+        .nav-item.active { color: var(--color-primary); font-weight: 500; }
+        
+        .user-profile { display: flex; align-items: center; gap: var(--spacing-sm); }
+        
+        .avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 500;
+        }
+        
+        .main-container { max-width: 1600px; margin: 0 auto; padding: var(--spacing-xl); }
+        
+        .page-header { margin-bottom: var(--spacing-xl); }
+        .page-title { font-size: 28px; font-weight: 600; margin-bottom: var(--spacing-xs); }
+        .page-subtitle { color: var(--color-text-secondary); font-size: 14px; }
+        
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr 400px;
+            gap: var(--spacing-lg);
+        }
+        
+        .card {
+            background: var(--color-bg-card);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--color-border);
+        }
+        
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .card-title {
+            font-size: 16px; font-weight: 600;
+            display: flex; align-items: center; gap: var(--spacing-sm);
+        }
+        
+        .card-title-icon {
+            width: 24px; height: 24px;
+            background: rgba(255, 107, 157, 0.1);
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--color-primary); font-size: 14px;
+        }
+        
+        .wardrobe-section { height: calc(100vh - 200px); overflow-y: auto; }
+        
+        .upload-area {
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-xl);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .upload-area:hover {
+            border-color: var(--color-primary);
+            background: rgba(255, 107, 157, 0.04);
+        }
+        
+        .upload-icon { font-size: 48px; margin-bottom: var(--spacing-sm); opacity: 0.3; }
+        .upload-text { color: var(--color-text-secondary); font-size: 14px; margin-bottom: var(--spacing-xs); }
+        .upload-hint { color: var(--color-text-tertiary); font-size: 12px; }
+        
+        .outfit-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-sm);
+        }
+        
+        .outfit-item {
+            aspect-ratio: 3/4;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .outfit-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .outfit-image { width: 100%; height: 100%; object-fit: cover; }
+        
+        .outfit-badge {
+            position: absolute;
+            top: var(--spacing-sm); right: var(--spacing-sm);
+            background: var(--color-primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .recommendation-section { min-height: calc(100vh - 200px); }
+        
+        .search-bar { display: flex; gap: var(--spacing-sm); margin-bottom: var(--spacing-lg); }
+        
+        .search-input {
+            flex: 1;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1);
+        }
+        
+        .btn {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .btn-primary { background: var(--color-primary); color: white; }
+        
+        .btn-primary:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 107, 157, 0.3);
+        }
+        
+        .btn-secondary { background: rgba(255, 107, 157, 0.1); color: var(--color-primary); }
+        .btn-secondary:hover { background: rgba(255, 107, 157, 0.15); }
+        
+        .filter-tags {
+            display: flex; gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg); flex-wrap: wrap;
+        }
+        
+        .tag {
+            padding: 4px 12px;
+            background: var(--color-bg-page);
+            border-radius: 16px;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tag:hover { background: rgba(255, 107, 157, 0.1); color: var(--color-primary); }
+        .tag.active { background: var(--color-primary); color: white; }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+        }
+        
+        .product-card {
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-image-wrapper {
+            aspect-ratio: 3/4;
+            background: var(--color-bg-page);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-image {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .product-card:hover .product-image { transform: scale(1.05); }
+        
+        .product-match-score {
+            position: absolute;
+            top: var(--spacing-sm); left: var(--spacing-sm);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+        
+        .product-info { padding: var(--spacing-sm); }
+        .product-name {
+            font-size: 14px;
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-xs);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .product-price {
+            font-size: 16px; font-weight: 600;
+            color: var(--color-primary);
+            font-family: var(--font-number);
+        }
+        .product-platform {
+            font-size: 12px;
+            color: var(--color-text-tertiary);
+            margin-top: var(--spacing-xs);
+        }
+        
+        .tryon-section { height: calc(100vh - 200px); overflow-y: auto; }
+        
+        .tryon-preview {
+            aspect-ratio: 3/4;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tryon-placeholder { text-align: center; color: var(--color-text-tertiary); }
+        .tryon-placeholder-icon { font-size: 64px; margin-bottom: var(--spacing-sm); opacity: 0.3; }
+        
+        .tryon-controls { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+        .control-group { margin-bottom: var(--spacing-md); }
+        .control-label {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-xs);
+            display: block;
+        }
+        
+        .control-options { display: flex; gap: var(--spacing-sm); }
+        
+        .option-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            background: white;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+        .option-btn.active {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: white;
+        }
+        
+        .generation-status {
+            padding: var(--spacing-md);
+            background: rgba(255, 107, 157, 0.08);
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-md);
+        }
+        
+        .status-indicator {
+            display: flex; align-items: center; gap: var(--spacing-sm);
+            font-size: 13px; color: var(--color-text-secondary);
+        }
+        
+        .status-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--color-primary);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        
+        .ai-suggestion {
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.08), rgba(255, 143, 181, 0.08));
+            border-left: 3px solid var(--color-primary);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-sm);
+            margin-top: var(--spacing-md);
+        }
+        
+        .suggestion-header {
+            display: flex; align-items: center; gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-sm);
+            font-size: 14px; font-weight: 500; color: var(--color-primary);
+        }
+        
+        .suggestion-content {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 1400px) {
+            .layout-grid { grid-template-columns: 280px 1fr 350px; }
+        }
+        
+        @media (max-width: 1200px) {
+            .layout-grid { grid-template-columns: 1fr; }
+            .wardrobe-section, .tryon-section { height: auto; }
+        }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.1); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.2); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">👗</div>
+            <div class="logo-text">智能穿搭助手</div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item active">我的衣橱</div>
+            <div class="nav-item">智能搭配</div>
+            <div class="nav-item">虚拟试穿</div>
+            <div class="nav-item">搭配灵感</div>
+        </nav>
+        <div class="user-profile">
+            <div class="avatar">紫</div>
+        </div>
+    </header>
+    
+    <main class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">今日穿搭推荐</h1>
+            <p class="page-subtitle">基于您的风格偏好和天气情况，为您精选搭配方案</p>
+        </div>
+        
+        <div class="layout-grid">
+            <aside class="wardrobe-section card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">📸</span>
+                        我的衣橱
+                    </div>
+                    <button class="btn btn-secondary" style="padding: 4px 12px; font-size: 13px;">查看全部</button>
+                </div>
+                
+                <div class="upload-area">
+                    <div class="upload-icon">+</div>
+                    <div class="upload-text">点击上传穿搭照片</div>
+                    <div class="upload-hint">支持 JPG、PNG 格式</div>
+                </div>
+                
+                <div class="outfit-gallery">
+                    <div class="outfit-item">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23f0f0f0' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='16' fill='%23999'%3E春季休闲%3C/text%3E%3C/svg%3E" alt="穿搭案例" class="outfit-image">
+                        <span class="outfit-badge">春季</span>
+                    </div>
+                    <div class="outfit-item">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23e8e8e8' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='16' fill='%23999'%3E职场通勤%3C/text%3E%3C/svg%3E" alt="穿搭案例" class="outfit-image">
+                        <span class="outfit-badge">职场</span>
+                    </div>
+                    <div class="outfit-item">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23f5f5f5' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='16' fill='%23999'%3E约会装扮%3C/text%3E%3C/svg%3E" alt="穿搭案例" class="outfit-image">
+                        <span class="outfit-badge">约会</span>
+                    </div>
+                    <div class="outfit-item">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23ebebeb' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='16' fill='%23999'%3E运动风%3C/text%3E%3C/svg%3E" alt="穿搭案例" class="outfit-image">
+                        <span class="outfit-badge">运动</span>
+                    </div>
+                </div>
+            </aside>
+            
+            <section class="recommendation-section">
+                <div class="card" style="margin-bottom: var(--spacing-lg);">
+                    <div class="search-bar">
+                        <input type="text" class="search-input" placeholder="搜索您喜欢的风格或单品...">
+                        <button class="btn btn-primary">🔍 搜索</button>
+                        <button class="btn btn-secondary" id="clearSearch" style="display: none;">✕ 清空</button>
+                    </div>
+                    
+                    <div class="filter-tags">
+                        <span class="tag active">全部</span>
+                        <span class="tag">连衣裙</span>
+                        <span class="tag">上衣</span>
+                        <span class="tag">裤装</span>
+                        <span class="tag">外套</span>
+                        <span class="tag">配饰</span>
+                        <span class="tag">鞋履</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="card-title-icon">✨</span>
+                            AI智能推荐
+                        </div>
+                        <button class="btn btn-secondary" style="padding: 4px 12px; font-size: 13px;">换一批</button>
+                    </div>
+                    
+                    <div class="product-grid">
+                        <div class="product-card">
+                            <div class="product-image-wrapper">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23fff0f3' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%23ff6b9d'%3E碎花连衣裙%3C/text%3E%3C/svg%3E" alt="商品" class="product-image">
+                                <span class="product-match-score">匹配度 95%</span>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-name">法式复古碎花连衣裙</div>
+                                <div class="product-price">¥299</div>
+                                <div class="product-platform">淘宝</div>
+                            </div>
+                        </div>
+                        
+                        <div class="product-card">
+                            <div class="product-image-wrapper">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23f0f8ff' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%234a90e2'%3E针织开衫%3C/text%3E%3C/svg%3E" alt="商品" class="product-image">
+                                <span class="product-match-score">匹配度 92%</span>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-name">温柔风针织开衫</div>
+                                <div class="product-price">¥189</div>
+                                <div class="product-platform">淘宝</div>
+                            </div>
+                        </div>
+                        
+                        <div class="product-card">
+                            <div class="product-image-wrapper">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23fff8dc' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%23daa520'%3E高腰牛仔裤%3C/text%3E%3C/svg%3E" alt="商品" class="product-image">
+                                <span class="product-match-score">匹配度 88%</span>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-name">显瘦高腰直筒牛仔裤</div>
+                                <div class="product-price">¥159</div>
+                                <div class="product-platform">淘宝</div>
+                            </div>
+                        </div>
+                        
+                        <div class="product-card">
+                            <div class="product-image-wrapper">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23f5f5f5' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%23666'%3E小白鞋%3C/text%3E%3C/svg%3E" alt="商品" class="product-image">
+                                <span class="product-match-score">匹配度 85%</span>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-name">百搭休闲小白鞋</div>
+                                <div class="product-price">¥229</div>
+                                <div class="product-platform">淘宝</div>
+                            </div>
+                        </div>
+                        
+                        <div class="product-card">
+                            <div class="product-image-wrapper">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23ffe4e1' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%23db7093'%3E链条包%3C/text%3E%3C/svg%3E" alt="商品" class="product-image">
+                                <span class="product-match-score">匹配度 82%</span>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-name">精致小方链条包</div>
+                                <div class="product-price">¥199</div>
+                                <div class="product-platform">淘宝</div>
+                            </div>
+                        </div>
+                        
+                        <div class="product-card">
+                            <div class="product-image-wrapper">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23faf0e6' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%23cd853f'%3E珍珠项链%3C/text%3E%3C/svg%3E" alt="商品" class="product-image">
+                                <span class="product-match-score">匹配度 78%</span>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-name">优雅珍珠项链</div>
+                                <div class="product-price">¥129</div>
+                                <div class="product-platform">淘宝</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="ai-suggestion">
+                        <div class="suggestion-header">
+                            <span>💡</span>
+                            <span>AI搭配建议</span>
+                        </div>
+                        <div class="suggestion-content">
+                            根据您的身材特点和肤色分析，这套法式碎花连衣裙搭配针织开衫的组合非常适合您。建议搭配浅色高跟鞋和简约耳饰，整体造型既温柔又不失时尚感。当前气温18°C，这套搭配保暖性适中，适合春秋季节穿着。
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <aside class="tryon-section card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">🪞</span>
+                        虚拟试穿
+                    </div>
+                </div>
+                
+                <div class="tryon-preview">
+                    <div class="tryon-placeholder">
+                        <div class="tryon-placeholder-icon">👤</div>
+                        <div>选择商品开始试穿</div>
+                    </div>
+                </div>
+                
+                <div class="tryon-controls">
+                    <div class="control-group">
+                        <label class="control-label">生成类型</label>
+                        <div class="control-options">
+                            <button class="option-btn active">静态图片</button>
+                            <button class="option-btn">动态视频</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">视角选择</label>
+                        <div class="control-options">
+                            <button class="option-btn active">正面</button>
+                            <button class="option-btn">侧面</button>
+                            <button class="option-btn">背面</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">背景场景</label>
+                        <div class="control-options">
+                            <button class="option-btn active">纯色</button>
+                            <button class="option-btn">街拍</button>
+                            <button class="option-btn">室内</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: var(--spacing-md);">
+                        ✨ 生成试穿效果
+                    </button>
+                    
+                    <div class="generation-status">
+                        <div class="status-indicator">
+                            <span class="status-dot"></span>
+                            <span>AI模型准备就绪，点击生成按钮开始试穿</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+    
+    <script>
+        // ==================== 全局状态管理 ====================
+        const AppState = {
+            selectedProduct: null,
+            uploadedImages: [],
+            currentFilter: '全部',
+            tryonGenerating: false,
+            wardrobeItems: [
+                { id: 1, name: '春季休闲', category: '春季', image: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'400\'%3E%3Crect fill=\'%23f0f0f0\' width=\'300\' height=\'400\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'sans-serif\' font-size=\'16\' fill=\'%23999\'%3E春季休闲%3C/text%3E%3C/svg%3E' },
+                { id: 2, name: '职场通勤', category: '职场', image: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'400\'%3E%3Crect fill=\'%23e8e8e8\' width=\'300\' height=\'400\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'sans-serif\' font-size=\'16\' fill=\'%23999\'%3E职场通勤%3C/text%3E%3C/svg%3E' },
+                { id: 3, name: '约会装扮', category: '约会', image: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'400\'%3E%3Crect fill=\'%23f5f5f5\' width=\'300\' height=\'400\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'sans-serif\' font-size=\'16\' fill=\'%23999\'%3E约会装扮%3C/text%3E%3C/svg%3E' },
+                { id: 4, name: '运动风', category: '运动', image: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'400\'%3E%3Crect fill=\'%23ebebeb\' width=\'300\' height=\'400\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'sans-serif\' font-size=\'16\' fill=\'%23999\'%3E运动风%3C/text%3E%3C/svg%3E' }
+            ]
+        };
+
+        // ==================== Toast 提示系统 ====================
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span>
+                <span class="toast-message">${message}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== 文件上传功能 ====================
+        const uploadArea = document.querySelector('.upload-area');
+        let fileInput = null;
+
+        function initUpload() {
+            fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/jpeg,image/png';
+            fileInput.multiple = true;
+            fileInput.style.display = 'none';
+            document.body.appendChild(fileInput);
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--color-primary)';
+                uploadArea.style.background = 'rgba(255, 107, 157, 0.08)';
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.borderColor = '';
+                uploadArea.style.background = '';
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '';
+                uploadArea.style.background = '';
+                handleFiles(e.dataTransfer.files);
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
+
+        function handleFiles(files) {
+            if (!files.length) return;
+            
+            Array.from(files).forEach(file => {
+                if (!file.type.match(/image\/(jpeg|png)/)) {
+                    showToast('仅支持 JPG、PNG 格式的图片', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    addToWardrobe(e.target.result, file.name);
+                    showToast(`成功上传：${file.name}`, 'success');
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function addToWardrobe(imageSrc, fileName) {
+            const gallery = document.querySelector('.outfit-gallery');
+            const newItem = document.createElement('div');
+            newItem.className = 'outfit-item';
+            newItem.innerHTML = `
+                <img src="${imageSrc}" alt="${fileName}" class="outfit-image">
+                <span class="outfit-badge">新上传</span>
+            `;
+            newItem.addEventListener('click', () => previewImage(imageSrc, fileName));
+            gallery.insertBefore(newItem, gallery.firstChild);
+            
+            AppState.uploadedImages.push({ src: imageSrc, name: fileName });
+        }
+
+        function previewImage(src, name) {
+            const modal = document.createElement('div');
+            modal.className = 'image-modal';
+            modal.innerHTML = `
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <button class="modal-close">×</button>
+                    <img src="${src}" alt="${name}">
+                    <div class="modal-info">${name}</div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            modal.querySelector('.modal-close').addEventListener('click', () => modal.remove());
+            modal.querySelector('.modal-overlay').addEventListener('click', () => modal.remove());
+        }
+
+        // ==================== 商品筛选与搜索 ====================
+        function initFilters() {
+            document.querySelectorAll('.tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    AppState.currentFilter = this.textContent;
+                    filterProducts();
+                    showToast(`已筛选：${AppState.currentFilter}`, 'info');
+                });
+            });
+
+            const searchInput = document.querySelector('.search-input');
+            const searchBtn = document.querySelector('.search-bar .btn-primary');
+            const clearBtn = document.getElementById('clearSearch');
+            
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+            
+            // 监听输入框变化，显示/隐藏清空按钮
+            searchInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    clearBtn.style.display = 'inline-flex';
+                } else {
+                    clearBtn.style.display = 'none';
+                }
+            });
+            
+            // 清空搜索
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                clearBtn.style.display = 'none';
+                
+                // 显示所有商品
+                const products = document.querySelectorAll('.product-card');
+                products.forEach(product => {
+                    product.style.display = 'block';
+                });
+                
+                showToast('已清空搜索', 'info');
+            });
+        }
+
+        function performSearch() {
+            const keyword = document.querySelector('.search-input').value.trim();
+            if (!keyword) {
+                showToast('请输入搜索关键词', 'error');
+                return;
+            }
+            
+            showToast(`正在搜索：${keyword}...`, 'info');
+            
+            // 重置标签筛选状态
+            document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+            document.querySelector('.tag').classList.add('active');
+            AppState.currentFilter = '全部';
+            
+            // 执行搜索过滤
+            const products = document.querySelectorAll('.product-card');
+            let matchCount = 0;
+            
+            products.forEach(product => {
+                const productName = product.querySelector('.product-name').textContent;
+                const productPrice = product.querySelector('.product-price').textContent;
+                const productPlatform = product.querySelector('.product-platform').textContent;
+                
+                // 在商品名称、价格、平台中搜索关键词
+                const searchText = `${productName} ${productPrice} ${productPlatform}`.toLowerCase();
+                const searchKeyword = keyword.toLowerCase();
+                
+                if (searchText.includes(searchKeyword)) {
+                    product.style.display = 'block';
+                    matchCount++;
+                } else {
+                    product.style.display = 'none';
+                }
+            });
+            
+            setTimeout(() => {
+                if (matchCount > 0) {
+                    showToast(`找到 ${matchCount} 个相关商品`, 'success');
+                } else {
+                    showToast('未找到匹配的商品，试试其他关键词', 'error');
+                    // 如果没有匹配结果，显示所有商品
+                    products.forEach(product => {
+                        product.style.display = 'block';
+                    });
+                }
+            }, 500);
+        }
+
+        function filterProducts() {
+            const products = document.querySelectorAll('.product-card');
+            products.forEach(product => {
+                const productName = product.querySelector('.product-name').textContent;
+                if (AppState.currentFilter === '全部' || productName.includes(AppState.currentFilter)) {
+                    product.style.display = 'block';
+                } else {
+                    product.style.display = 'none';
+                }
+            });
+        }
+
+        // ==================== 商品选择与试穿 ====================
+        function initProductSelection() {
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    selectProduct(this);
+                });
+            });
+        }
+
+        function selectProduct(card) {
+            document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            
+            const productName = card.querySelector('.product-name').textContent;
+            const productPrice = card.querySelector('.product-price').textContent;
+            const productImage = card.querySelector('.product-image').src;
+            
+            AppState.selectedProduct = {
+                name: productName,
+                price: productPrice,
+                image: productImage
+            };
+            
+            updateTryonPreview(productImage, productName);
+            showToast(`已选择：${productName}`, 'success');
+        }
+
+        function updateTryonPreview(imageSrc, productName) {
+            const preview = document.querySelector('.tryon-preview');
+            preview.innerHTML = `
+                <img src="${imageSrc}" alt="${productName}" style="width: 100%; height: 100%; object-fit: cover;">
+                <div class="preview-label">${productName}</div>
+            `;
+        }
+
+        // ==================== 虚拟试穿生成 ====================
+        function initTryonGeneration() {
+            const generateBtn = document.querySelector('.tryon-controls .btn-primary');
+            generateBtn.addEventListener('click', startTryonGeneration);
+        }
+
+        function startTryonGeneration() {
+            if (!AppState.selectedProduct) {
+                showToast('请先选择一个商品进行试穿', 'error');
+                return;
+            }
+
+            if (AppState.tryonGenerating) {
+                showToast('正在生成中，请稍候...', 'info');
+                return;
+            }
+
+            AppState.tryonGenerating = true;
+            const generateBtn = document.querySelector('.tryon-controls .btn-primary');
+            const statusIndicator = document.querySelector('.status-indicator span:last-child');
+            
+            generateBtn.disabled = true;
+            generateBtn.textContent = '⏳ 生成中...';
+            statusIndicator.textContent = 'AI正在分析身材数据并生成试穿效果...';
+            
+            const preview = document.querySelector('.tryon-preview');
+            preview.innerHTML = `
+                <div class="generating-animation">
+                    <div class="spinner"></div>
+                    <div class="generating-text">AI生成中...</div>
+                    <div class="generating-progress">
+                        <div class="progress-bar"></div>
+                    </div>
+                </div>
+            `;
+            
+            let progress = 0;
+            const progressBar = preview.querySelector('.progress-bar');
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress < 30) {
+                    statusIndicator.textContent = '正在分析用户身材特征...';
+                } else if (progress < 60) {
+                    statusIndicator.textContent = '正在匹配服饰版型...';
+                } else if (progress < 90) {
+                    statusIndicator.textContent = '正在渲染试穿效果...';
+                } else {
+                    statusIndicator.textContent = '即将完成...';
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    completeTryonGeneration();
+                }
+            }, 300);
+        }
+
+        function completeTryonGeneration() {
+            AppState.tryonGenerating = false;
+            const generateBtn = document.querySelector('.tryon-controls .btn-primary');
+            const statusIndicator = document.querySelector('.status-indicator span:last-child');
+            
+            generateBtn.disabled = false;
+            generateBtn.textContent = '✨ 重新生成';
+            statusIndicator.textContent = '试穿效果已生成，可保存或分享';
+            
+            const preview = document.querySelector('.tryon-preview');
+            preview.innerHTML = `
+                <div class="tryon-result">
+                    <img src="${AppState.selectedProduct.image}" alt="试穿效果" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.8;">
+                    <div class="result-overlay">
+                        <div class="result-badge">✓ 生成成功</div>
+                        <div class="result-actions">
+                            <button class="btn btn-secondary" onclick="saveTryonResult()">💾 保存</button>
+                            <button class="btn btn-primary" onclick="shareTryonResult()">📤 分享</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showToast('试穿效果生成成功！', 'success');
+        }
+
+        function saveTryonResult() {
+            showToast('试穿效果已保存到相册', 'success');
+        }
+
+        function shareTryonResult() {
+            showToast('分享链接已复制到剪贴板', 'success');
+        }
+
+        // ==================== 导航切换 ====================
+        function initNavigation() {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    showToast(`切换到：${this.textContent}`, 'info');
+                });
+            });
+        }
+
+        // ==================== 换一批推荐 ====================
+        function initRefreshRecommendations() {
+            const refreshBtn = document.querySelector('.card-header .btn-secondary');
+            refreshBtn.addEventListener('click', () => {
+                showToast('正在刷新推荐...', 'info');
+                const products = document.querySelectorAll('.product-card');
+                products.forEach(product => {
+                    product.style.opacity = '0.5';
+                });
+                setTimeout(() => {
+                    products.forEach(product => {
+                        product.style.opacity = '1';
+                        const score = product.querySelector('.product-match-score');
+                        score.textContent = `匹配度 ${Math.floor(Math.random() * 20 + 75)}%`;
+                    });
+                    showToast('推荐已更新', 'success');
+                }, 600);
+            });
+        }
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initUpload();
+            initFilters();
+            initProductSelection();
+            initTryonGeneration();
+            initNavigation();
+            initRefreshRecommendations();
+            
+            console.log('智能穿搭助手已就绪 ✨');
+        });
+    </script>
+    
+    <style>
+        /* Toast 提示样式 */
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            border-left: 3px solid var(--color-primary);
+        }
+        
+        .toast.show { transform: translateX(0); }
+        .toast-success { border-left-color: #52c41a; }
+        .toast-error { border-left-color: #ff4d4f; }
+        .toast-icon { font-size: 18px; }
+        .toast-message { font-size: 14px; color: var(--color-text-primary); }
+        
+        /* 图片预览模态框 */
+        .image-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        .modal-content {
+            position: relative;
+            max-width: 80%;
+            max-height: 80%;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .modal-content img {
+            max-width: 100%;
+            max-height: 70vh;
+            display: block;
+        }
+        
+        .modal-info {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+        
+        /* 商品选中状态 */
+        .product-card.selected {
+            outline: 3px solid var(--color-primary);
+            outline-offset: -3px;
+        }
+        
+        /* 试穿预览标签 */
+        .preview-label {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        
+        /* 生成动画 */
+        .generating-animation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 107, 157, 0.2);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .generating-text {
+            font-size: 16px;
+            color: var(--color-text-secondary);
+        }
+        
+        .generating-progress {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 107, 157, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        /* 试穿结果 */
+        .tryon-result {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .result-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .result-badge {
+            background: var(--color-success);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            align-self: flex-start;
+        }
+        
+        .result-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .result-actions .btn {
+            flex: 1;
+            justify-content: center;
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+    </style>
+</body>
+</html>
